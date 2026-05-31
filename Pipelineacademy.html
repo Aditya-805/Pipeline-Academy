@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Academy</title>
+<style>
+/* ── VARIABLES ──────────────────────────────────────────── */
+:root {
+  --bg:      #07091a;
+  --side:    #0b0e20;
+  --card:    #0f1428;
+  --cardh:   #141c38;
+  --border:  #1a2540;
+  --accent:  #00e5aa;
+  --adim:    rgba(0,229,170,0.12);
+  --text:    #e2e8f6;
+  --muted:   #6b7a9f;
+  --dim:     #1a2540;
+  --yellow:  #fbbf24;
+  --red:     #f87171;
+  --blue:    #60a5fa;
+  --purple:  #a78bfa;
+  --pink:    #f472b6;
+  --green:   #34d399;
+}
+/* ── RESET ──────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;}
+input,textarea,button{font-family:inherit;}
+button{cursor:pointer;}
+pre,code{font-family:'Courier New',monospace;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+/* ── AUTH SCREEN ────────────────────────────────────────── */
+#authScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);padding:20px;}
+.auth-wrap{width:100%;max-width:420px;}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo-icon{font-size:48px;display:block;margin-bottom:10px;}
+.auth-logo h1{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:1px;}
+.auth-logo p{font-size:13px;color:var(--muted);margin-top:4px;}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.auth-tabs{display:flex;background:var(--dim);border-radius:10px;padding:4px;margin-bottom:28px;}
+.auth-tab{flex:1;padding:9px;border:none;background:transparent;color:var(--muted);border-radius:8px;font-size:14px;font-weight:500;transition:all .2s;}
+.auth-tab.active{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+.form-group input{width:100%;padding:12px 14px;background:var(--dim);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:14px;outline:none;transition:border .2s;}
+.form-group input:focus{border-color:var(--accent);}
+.auth-btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:9px;color:#000;font-size:14px;font-weight:700;margin-top:8px;transition:all .2s;letter-spacing:.3px;}
+.auth-btn:hover{background:#00c999;transform:translateY(-1px);}
+.auth-error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-top:12px;display:none;}
+.auth-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--muted);}
+
+/* ── APP LAYOUT ─────────────────────────────────────────── */
+#app{display:none;min-height:100vh;}
+.app-layout{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ────────────────────────────────────────────── */
+#sidebar{width:200px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);}
+.sb-logo-row{display:flex;align-items:center;gap:9px;}
+.sb-icon{font-size:20px;background:var(--adim);padding:5px 8px;border-radius:8px;}
+.sb-title{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.5px;}
+.sb-sub{font-size:10px;color:var(--muted);}
+.sb-user{padding:10px 14px;border-bottom:1px solid var(--border);}
+.sb-user-row{display:flex;align-items:center;justify-content:space-between;}
+.sb-username{font-size:12px;font-weight:600;color:var(--text);}
+.sb-logout{background:transparent;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:2px 6px;border-radius:4px;}
+.sb-logout:hover{color:var(--red);}
+.sb-xp{padding:10px 14px 8px;border-bottom:1px solid var(--border);}
+.sb-xp-row{display:flex;justify-content:space-between;margin-bottom:5px;}
+.sb-xp-label{font-size:11px;color:var(--muted);}
+.sb-xp-val{font-size:11px;font-weight:700;color:var(--accent);}
+.xp-bar{height:5px;background:var(--dim);border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .5s;}
+.sb-nav{padding:8px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;transition:all .15s;border:1px solid transparent;color:var(--muted);font-size:13px;}
+.nav-item:hover{background:var(--dim);}
+.nav-item.active{background:var(--adim);color:var(--accent);border-color:rgba(0,229,170,.2);}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sb-footer{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);}
+
+/* ── MAIN CONTENT ───────────────────────────────────────── */
+#content{flex:1;overflow-y:auto;}
+.page{padding:32px 36px;max-width:960px;}
+
+/* ── CARDS ──────────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+.card-hover{transition:all .2s;cursor:pointer;}
+.card-hover:hover{background:var(--cardh);}
+.card-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.card-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.card-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.card-grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+
+/* ── BUTTONS ────────────────────────────────────────────── */
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:13px;font-weight:600;transition:all .15s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:#00c999;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{background:var(--dim);}
+.btn-dim{background:var(--dim);border:1px solid var(--border);color:var(--muted);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+/* ── PILLS / BADGES ─────────────────────────────────────── */
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+
+/* ── PROGRESS BAR ───────────────────────────────────────── */
+.bar-wrap{height:5px;background:var(--dim);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;transition:width .5s;}
+
+/* ── HEADINGS ───────────────────────────────────────────── */
+.page-title{font-size:22px;font-weight:700;margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.section-title{font-size:14px;font-weight:600;margin-bottom:12px;}
+
+/* ── CODE BLOCK ─────────────────────────────────────────── */
+.code-block{background:#040610;border:1px solid var(--border);border-radius:8px;padding:16px;font-family:'Courier New',monospace;font-size:12px;line-height:1.75;color:#7dd3a8;overflow-x:auto;white-space:pre;}
+.code-editor{width:100%;min-height:220px;background:#040610;border:1px solid var(--border);border-radius:8px;padding:14px;color:#7dd3a8;font-family:'Courier New',monospace;font-size:12px;line-height:1.75;resize:vertical;outline:none;transition:border .2s;}
+.code-editor:focus{border-color:var(--accent);}
+
+/* ── QUIZ ───────────────────────────────────────────────── */
+.quiz-opt{padding:12px 15px;background:var(--dim);border:1px solid var(--border);border-radius:8px;margin-bottom:9px;cursor:pointer;font-size:13.5px;transition:all .15s;}
+.quiz-opt:hover{border-color:var(--accent);}
+.quiz-opt.correct{background:var(--adim);border-color:var(--accent);color:var(--accent);}
+.quiz-opt.wrong{background:rgba(248,113,113,.1);border-color:var(--red);color:var(--red);}
+
+/* ── BUILDER ────────────────────────────────────────────── */
+.block-chip{padding:6px 12px;border-radius:6px;font-size:11.5px;font-weight:500;cursor:pointer;margin-bottom:5px;transition:all .15s;display:block;}
+.pipeline-block{padding:10px 14px;border-radius:10px;border:1px solid;min-width:100px;text-align:center;transition:all .3s;position:relative;}
+.pipeline-arrow{font-size:18px;font-weight:700;color:var(--muted);}
+
+/* ── ROADMAP ────────────────────────────────────────────── */
+.rm-node{position:absolute;transform:translate(-50%,-50%);border:1.5px solid;border-radius:9px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;z-index:1;}
+
+/* ── TUTOR CHAT ─────────────────────────────────────────── */
+.chat-msg{max-width:78%;padding:11px 15px;border-radius:12px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;margin-bottom:12px;}
+.chat-user{background:var(--accent);color:#000;margin-left:auto;}
+.chat-ai{background:var(--card);border:1px solid var(--border);color:var(--text);}
+.chat-input{width:100%;padding:12px 15px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13.5px;outline:none;transition:border .2s;}
+.chat-input:focus{border-color:var(--accent);}
+
+/* ── TOAST ──────────────────────────────────────────────── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#000;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;transform:translateY(60px);opacity:0;transition:all .3s;z-index:999;pointer-events:none;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* ── LOADING OVERLAY ────────────────────────────────────── */
+#loadOverlay{position:fixed;inset:0;background:rgba(7,9,26,.85);display:flex;align-items:center;justify-content:center;z-index:100;display:none;}
+.load-spinner{width:40px;height:40px;border:3px solid var(--dim);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── MISC ───────────────────────────────────────────────── */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.flex-gap{display:flex;align-items:center;gap:10px;}
+.text-accent{color:var(--accent);}
+.text-muted{color:var(--muted);}
+.lesson-content{white-space:pre-wrap;font-size:13.5px;line-height:1.85;color:var(--text);}
+.achievement-card{text-align:center;padding:20px 14px;}
+.stat-card{text-align:center;padding:18px 14px;}
+.stat-num{font-size:26px;font-weight:700;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- ────────────── AUTH SCREEN ────────────── -->
+<div id="authScreen">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <span class="auth-logo-icon">⬡</span>
+      <h1>PIPELINE ACADEMY</h1>
+      <p>Master pipelines from basics to production</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Panel -->
+      <div id="loginPanel">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="Enter your username" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Login to Academy →</button>
+      </div>
+
+      <!-- Register Panel -->
+      <div id="registerPanel" style="display:none">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUser" placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Choose a password">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="regConfirm" placeholder="Re-enter your password" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <button class="auth-btn" onclick="doRegister()">Create Account →</button>
+      </div>
+
+      <div id="authError" class="auth-error"></div>
+      <p class="auth-footer">Your progress is saved per account and restored on every login.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────── MAIN APP ────────────── -->
+<div id="app">
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-row">
+          <span class="sb-icon">⬡</span>
+          <div>
+            <div class="sb-title">PIPELINE</div>
+            <div class="sb-sub">ACADEMY</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-user-row">
+          <span class="sb-username" id="sbUsername">—</span>
+          <button class="sb-logout" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+      <div class="sb-xp">
+        <div class="sb-xp-row">
+          <span class="sb-xp-label">⚡ XP</span>
+          <span class="sb-xp-val" id="sbXP">0</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="sbXPBar" style="width:0%"></div></div>
+      </div>
+      <div class="sb-nav" id="sbNav"></div>
+      <div class="sb-footer" id="sbFooter">0/8 modules done</div>
+    </nav>
+
+    <!-- CONTENT -->
+    <main id="content"></main>
+  </div>
+</div>
+
+<!-- Toast & Loader -->
+<div id="toast"></div>
+<div id="loadOverlay"><div class="load-spinner"></div></div>
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════
+const MODULES = [
+  { id:1, title:"Pipeline Fundamentals", icon:"⬡", color:"#00e5aa", xp:100, diff:"Beginner",
+    desc:"Core concepts, mental models, and why pipelines matter in programming.",
+    lessons:[
+      { title:"What is a Pipeline?",
+        content:"A pipeline is a series of connected processing steps where the output of one step becomes the input of the next — like a factory assembly line.\n\nKey properties:\n• Each step does ONE thing well\n• Steps are composable and reusable\n• Data flows in one direction\n• Errors are isolated per step\n• Easy to test each step independently\n\nReal-world analogy: A car wash is a pipeline.\n  Rinse → Soap → Brush → Rinse → Dry → Done\nEach station does one job and passes the car forward.",
+        code:"# Simple pipeline in Python\ndata = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n\n# Step 1: Filter even numbers\nstep1 = [x for x in data if x % 2 == 0]\n# [2, 4, 6, 8, 10]\n\n# Step 2: Square each number\nstep2 = [x ** 2 for x in step1]\n# [4, 16, 36, 64, 100]\n\n# Step 3: Sum everything\nresult = sum(step2)\nprint(result)  # 220" },
+      { title:"Why Use Pipelines?",
+        content:"Pipelines solve the problem of complex transformations turning into unreadable spaghetti code.\n\n✅ Benefits:\n• Modularity — each step is independent\n• Testability — test each step in isolation\n• Readability — reads like plain English\n• Reusability — mix and match steps\n• Debuggability — pinpoint exactly which step failed\n• Scalability — scale individual steps independently\n\n❌ Without pipelines:\n  Nested, hard-to-read, hard-to-debug code\n\n✅ With pipelines:\n  Clean linear flow, one transformation per line",
+        code:"# ❌ Without pipeline (hard to read)\nresult = sum([x**2 for x in [n for n in range(1,11) if n%2==0]])\n\n# ✅ With pipeline (clean and readable)\nfrom functools import reduce\n\nnumbers = range(1, 11)\nevens   = filter(lambda x: x % 2 == 0, numbers)  # Step 1\nsquared = map(lambda x: x ** 2, evens)             # Step 2\nresult  = sum(squared)                              # Step 3\n\nprint(result)  # 220\n# Each step is independently readable and testable!" },
+    ]
+  },
+  { id:2, title:"Shell Pipelines", icon:"$", color:"#60a5fa", xp:150, diff:"Beginner",
+    desc:"The original pipeline — Unix | operator, text processing, command chaining.",
+    lessons:[
+      { title:"The Pipe | Operator",
+        content:"The | (pipe) was invented in Unix in 1973 and is the original pipeline. It connects the stdout of one command to the stdin of the next command.\n\nMost useful commands for pipelines:\n• grep  — filter lines matching a pattern\n• sort  — sort lines alphabetically or numerically\n• uniq  — remove or count duplicate lines\n• wc -l — count number of lines\n• awk   — process fields in structured data\n• sed   — find and replace text in stream\n• cut   — extract specific columns\n• head  — show first N lines\n• tail  — show last N lines\n• tee   — split output to file AND stdout",
+        code:"# Count lines with ERROR in a log file\ncat server.log | grep 'ERROR' | wc -l\n\n# Top 5 most common error messages\ncat server.log | grep 'ERROR' | sort | uniq -c | sort -rn | head -5\n\n# Find all running Python processes\nps aux | grep python | grep -v grep\n\n# Monitor live log for critical errors\ntail -f app.log | grep 'CRITICAL'" },
+      { title:"Advanced Shell Techniques",
+        content:"Power tools for shell pipelines:\n\ntee: Save to file AND continue the pipeline\n  cmd1 | tee file.txt | cmd2\n\nxargs: Build commands from piped input\n  find . -name '*.tmp' | xargs rm\n\nawk: Process structured/columnar data\n  awk -F',' '{sum += $3} END {print sum}'\n\n🐛 Pipeline Debugging Tip:\nInsert  | tee /tmp/debug.txt |  between any two steps to inspect intermediate data without breaking the flow.",
+        code:"# Sum column 3 of a CSV file\ncat data.csv | awk -F',' '{sum += $3} END {print \"Total:\", sum}'\n\n# Save errors to file AND count them\ncat app.log | grep ERROR | tee errors.txt | wc -l\n\n# Find files > 100MB and show their sizes\nfind . -size +100M | xargs ls -lh\n\n# Extract usernames from /etc/passwd\ncut -d':' -f1 /etc/passwd | sort" },
+    ]
+  },
+  { id:3, title:"Functional Pipelines", icon:"λ", color:"#a78bfa", xp:200, diff:"Beginner",
+    desc:"map, filter, reduce and method chaining in Python and JavaScript.",
+    lessons:[
+      { title:"map, filter, reduce",
+        content:"The holy trinity of functional programming:\n\n📌 map(fn, iterable)\n   → Transform EVERY element\n   → Input: [1,2,3]  Output: [2,4,6]\n\n📌 filter(fn, iterable)\n   → Keep elements that PASS the test\n   → Input: [1,2,3,4]  Output: [2,4] (evens)\n\n📌 reduce(fn, iterable)\n   → Combine ALL elements into ONE value\n   → Input: [1,2,3,4]  Output: 10 (sum)\n\nMemory trick:\n  map = TRANSFORM | filter = SELECT | reduce = COMBINE",
+        code:"from functools import reduce\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n\n# map: square every number\nsquared = list(map(lambda x: x**2, numbers))\nprint(squared)  # [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]\n\n# filter: keep only evens\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(evens)  # [2, 4, 6, 8, 10]\n\n# reduce: calculate the sum\ntotal = reduce(lambda acc, x: acc + x, numbers)\nprint(total)  # 55\n\n# Full pipeline: sum of squares of even numbers\nresult = reduce(\n    lambda a, b: a + b,\n    map(lambda x: x**2,\n    filter(lambda x: x%2==0, numbers))\n)\nprint(result)  # 220" },
+      { title:"Method Chaining",
+        content:"Method chaining creates elegant pipelines by calling methods one after another on the same object.\n\nJavaScript arrays support this naturally:\n  .filter() → .map() → .reduce() → .sort()\n\nPython with Pandas:\n  df.query().assign().groupby().sort_values()\n\nKey principle: Each method returns a NEW object, enabling the next call in the chain. This is the 'fluent interface' pattern.",
+        code:"// JavaScript method chaining pipeline\nconst students = [\n  { name: 'Riya',  score: 88, grade: 'A' },\n  { name: 'Amit',  score: 72, grade: 'B' },\n  { name: 'Sara',  score: 95, grade: 'A' },\n  { name: 'Dev',   score: 61, grade: 'C' },\n];\n\n// Pipeline: A students → sort by score → get names\nconst top = students\n  .filter(s => s.grade === 'A')\n  .sort((a, b) => b.score - a.score)\n  .map(s => s.name);\n\nconsole.log(top);  // ['Sara', 'Riya']\n\n// Average score of all students\nconst avg = students\n  .map(s => s.score)\n  .reduce((sum, s, _, arr) => sum + s/arr.length, 0);\nconsole.log(avg.toFixed(1));  // 79.0" },
+      { title:"Custom pipe() Utility",
+        content:"Build your own pipe function — it takes multiple functions and applies them left to right. This is the core of functional composition.\n\npipe(f, g, h)(x) = h(g(f(x)))\n\nWhy build your own?\n• Compose any steps into a reusable pipeline\n• Steps are plain functions — easy to test\n• Mix and match steps freely\n• Code reads as a clear sequence of transforms",
+        code:"# Python: custom pipe utility\ndef pipe(*functions):\n    def run(data):\n        result = data\n        for fn in functions:\n            result = fn(result)\n        return result\n    return run\n\n# Define small, focused step functions\nremove_none  = lambda lst: [x for x in lst if x is not None]\nstrip_all    = lambda lst: [s.strip() for s in lst]\nto_lower     = lambda lst: [s.lower() for s in lst]\nno_empty     = lambda lst: [s for s in lst if s]\n\n# Compose into a reusable pipeline\nclean_text = pipe(remove_none, strip_all, to_lower, no_empty)\n\nraw = ['  Hello  ', None, 'WORLD', '', '  Python  ']\nprint(clean_text(raw))\n# ['hello', 'world', 'python']" },
+    ]
+  },
+  { id:4, title:"Data Pipelines (ETL)", icon:"◈", color:"#fbbf24", xp:250, diff:"Intermediate",
+    desc:"Extract, Transform, Load — the backbone of all data engineering work.",
+    lessons:[
+      { title:"ETL Fundamentals",
+        content:"ETL = Extract → Transform → Load\n\n📥 EXTRACT\n   Pull data from sources:\n   CSV files, REST APIs, databases, web scraping\n\n🔄 TRANSFORM\n   Clean, validate, reshape data:\n   Remove nulls, normalize, aggregate, filter\n\n📤 LOAD\n   Write processed data to destination:\n   Data warehouse, database, cloud storage\n\nWhy it matters:\nCompanies run ETL pipelines constantly to move data between systems. A single company may have 100+ ETL pipelines running daily.",
+        code:"import pandas as pd\n\n# ── EXTRACT ─────────────────────────────────\ndf = pd.read_csv('sales_data.csv')\nprint(f'Extracted: {len(df)} rows')\n\n# ── TRANSFORM (method chain pipeline) ──────\nresult = (\n    df\n    .drop_duplicates()                          # Remove duplicates\n    .dropna(subset=['sales', 'region'])         # Drop missing values\n    .query('year == 2024')                      # Filter to this year\n    .assign(profit=lambda d: d.sales - d.cost) # Add profit column\n    .groupby('region')['profit'].sum()          # Aggregate by region\n    .reset_index()\n    .sort_values('profit', ascending=False)     # Sort by profit\n    .head(10)                                   # Top 10 regions\n)\n\n# ── LOAD ────────────────────────────────────\nresult.to_csv('top_regions_2024.csv', index=False)\nprint(f'Pipeline done! {len(result)} regions saved.')" },
+      { title:"Apache Airflow",
+        content:"Apache Airflow is the industry standard for orchestrating production data pipelines.\n\nKey concepts:\n• DAG (Directed Acyclic Graph) — the pipeline definition\n• Task — a single unit of work in the pipeline\n• Operator — a task type (Python, Bash, SQL, HTTP...)\n• Schedule — when to run (cron expression)\n• Dependency — t1 >> t2 means t2 runs after t1\n\nFeatures:\n✅ Web UI to monitor all pipeline runs\n✅ Automatic retry on failure\n✅ Email alerts on failure\n✅ Backfill historical data\n✅ Parallel execution of independent tasks",
+        code:"from airflow import DAG\nfrom airflow.operators.python import PythonOperator\nfrom datetime import datetime, timedelta\n\ndef extract():   return 'Data extracted from API'\ndef transform(): return 'Data cleaned and reshaped'\ndef load():      return 'Data loaded to warehouse'\n\ndefault_args = {\n    'owner': 'data-team',\n    'retries': 3,\n    'retry_delay': timedelta(minutes=5),\n    'email_on_failure': True,\n    'email': ['team@company.com']\n}\n\nwith DAG(\n    dag_id='daily_sales_etl',\n    default_args=default_args,\n    schedule='@daily',\n    start_date=datetime(2024, 1, 1),\n    catchup=False\n) as dag:\n    t1 = PythonOperator(task_id='extract',   python_callable=extract)\n    t2 = PythonOperator(task_id='transform', python_callable=transform)\n    t3 = PythonOperator(task_id='load',      python_callable=load)\n\n    t1 >> t2 >> t3  # Define execution order" },
+    ]
+  },
+  { id:5, title:"CI/CD Pipelines", icon:"⟳", color:"#34d399", xp:200, diff:"Intermediate",
+    desc:"Automate code delivery: commit → build → test → deploy automatically.",
+    lessons:[
+      { title:"CI/CD Fundamentals",
+        content:"CI/CD automates getting your code from laptop to production safely and reliably.\n\n🔵 CI (Continuous Integration)\n   Test code automatically on every push.\n   Catch bugs before they hit main branch.\n\n🟢 CD (Continuous Delivery)\n   Automatically prepare deployable builds.\n\n🚀 CD (Continuous Deployment)\n   Auto-deploy when all tests pass.\n\nFlow:\n  Push Code → Build → Lint → Tests → Security Scan → Deploy\n\nBenefits:\n✅ Ship features 10x faster\n✅ Catch bugs early (cheapest time to fix)\n✅ No manual deployment errors\n✅ Consistent, reproducible builds",
+        code:"# .github/workflows/ci-cd.yml\nname: CI/CD Pipeline\n\non:\n  push:\n    branches: [main, develop]\n  pull_request:\n    branches: [main]\n\njobs:\n  build-test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: '3.11' }\n      - run: pip install -r requirements.txt\n      - run: flake8 src/            # Step 1: Lint\n      - run: pytest tests/ -v       # Step 2: Test\n      - run: bandit -r src/         # Step 3: Security scan\n\n  deploy:\n    needs: build-test               # Only if tests pass!\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: ./scripts/deploy.sh    # Deploy to production" },
+    ]
+  },
+  { id:6, title:"ML Pipelines", icon:"◉", color:"#f472b6", xp:300, diff:"Advanced",
+    desc:"Scikit-learn pipelines, MLflow tracking, and production ML workflows.",
+    lessons:[
+      { title:"Scikit-learn Pipeline",
+        content:"ML Pipelines solve a critical problem: preprocessing applied during training must be identically applied to new data.\n\n❌ Without Pipeline:\n   Fit scaler on train → forget to apply on test → data leakage!\n\n✅ With Pipeline:\n   Bundle preprocessing + model together\n   .fit() once on training data\n   .predict() on new data — preprocessing is automatic!\n\nPipeline Components:\n• Transformer — preprocessing step (StandardScaler, OneHotEncoder...)\n• Estimator — the model at the end (RandomForest, XGBoost...)\n• ColumnTransformer — different preprocessing per column type",
+        code:"from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\n\n# Preprocessing pipelines\nnum_pipe = Pipeline([('scaler', StandardScaler())])\ncat_pipe = Pipeline([('encoder', OneHotEncoder(handle_unknown='ignore'))])\n\n# Apply different preprocessing per column type\npreprocessor = ColumnTransformer([\n    ('numeric',      num_pipe, ['age', 'salary']),\n    ('categorical',  cat_pipe, ['city', 'dept'])\n])\n\n# Complete ML pipeline\nml_pipeline = Pipeline([\n    ('prep',   preprocessor),\n    ('model',  RandomForestClassifier(n_estimators=100))\n])\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=.2)\nml_pipeline.fit(X_train, y_train)\n\n# Predict — preprocessing is AUTOMATIC on new data!\nprint(f'Accuracy: {ml_pipeline.score(X_test, y_test):.2%}')" },
+    ]
+  },
+  { id:7, title:"Generator Pipelines", icon:"~", color:"#fb923c", xp:250, diff:"Advanced",
+    desc:"Python generators for memory-efficient, lazy data processing pipelines.",
+    lessons:[
+      { title:"Python Generators",
+        content:"Generators create memory-efficient pipelines — they process ONE item at a time instead of loading everything into memory.\n\nWhy generators?\n• A 10GB file → only kilobytes of RAM used\n• Data flows immediately, no waiting to load\n• Each step is lazy — only runs when needed\n• Perfect for real-time and streaming data\n\nKey syntax:\n• yield — returns one value and pauses execution\n• for x in gen — pulls one item at a time\n• Generator functions look like regular functions but use yield instead of return\n\nThink of it as a pipeline where each stage only processes one item at a time.",
+        code:"# Memory-efficient generator pipeline\ndef read_lines(data):\n    \"\"\"Step 1: Yield items one at a time\"\"\"\n    for item in data:\n        yield item\n\ndef filter_errors(lines):\n    \"\"\"Step 2: Keep only ERROR lines\"\"\"\n    for line in lines:\n        if 'ERROR' in line:\n            yield line\n\ndef extract_msg(lines):\n    \"\"\"Step 3: Extract just the message\"\"\"\n    for line in lines:\n        parts = line.split('ERROR: ')\n        yield parts[-1] if len(parts) > 1 else line\n\ndef add_index(items):\n    \"\"\"Step 4: Add a counter\"\"\"\n    for i, item in enumerate(items, 1):\n        yield f'[{i}] {item}'\n\n# Compose the generator pipeline\nlogs = [\n    '12:00 ERROR: Database timeout',\n    '12:01 INFO: Request OK',\n    '12:02 ERROR: Connection refused',\n]\n\npipeline = add_index(extract_msg(filter_errors(read_lines(logs))))\n\n# Process one item at a time — minimal memory!\nfor entry in pipeline:\n    print(entry)\n# [1] Database timeout\n# [2] Connection refused" },
+    ]
+  },
+  { id:8, title:"Database Pipelines", icon:"⬟", color:"#38bdf8", xp:200, diff:"Intermediate",
+    desc:"SQL window functions, MongoDB aggregation, and database-native pipelines.",
+    lessons:[
+      { title:"MongoDB Aggregation Pipeline",
+        content:"MongoDB has a powerful built-in pipeline system. Data flows through stages, each transforming the result before passing it to the next — exactly like Unix pipes.\n\nCommon stages:\n• $match   — filter documents (like WHERE in SQL)\n• $group   — aggregate and group (like GROUP BY)\n• $sort    — order results\n• $project — select and reshape fields\n• $limit   — take only N results\n• $lookup  — join with another collection\n• $addFields — add computed fields\n• $unwind  — flatten array fields\n\nAdvantage: The pipeline runs inside MongoDB — much faster than pulling data and processing in app code.",
+        code:"// MongoDB: Find top 5 most profitable regions in 2024\ndb.orders.aggregate([\n\n  // Stage 1: Filter to 2024 completed orders only\n  { $match: { status: 'completed', year: 2024 } },\n\n  // Stage 2: Add a computed 'profit' field\n  { $addFields: {\n      profit: { $subtract: ['$revenue', '$cost'] }\n  }},\n\n  // Stage 3: Group by region, sum up profits\n  { $group: {\n      _id: '$region',\n      totalProfit: { $sum: '$profit' },\n      orderCount:  { $sum: 1 }\n  }},\n\n  // Stage 4: Sort by profit descending\n  { $sort: { totalProfit: -1 } },\n\n  // Stage 5: Keep only top 5\n  { $limit: 5 }\n])\n// Returns top 5 regions by total profit" },
+    ]
+  },
+];
+
+const EXERCISES = [
+  { id:1, title:"Filter Even Numbers",   diff:"Easy",   topic:"Functional", xp:50,
+    desc:"Use filter() with a lambda to keep only even numbers.",
+    hint:"Wrap in list(): list(filter(lambda x: x % 2 == 0, numbers))",
+    expected:"[2, 4, 6, 8, 10]",
+    starter:"numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n\n# Use filter() to keep only even numbers\nevens = \n\nprint(evens)" },
+  { id:2, title:"Square Every Element",  diff:"Easy",   topic:"Functional", xp:50,
+    desc:"Use map() to square every number in the list.",
+    hint:"list(map(lambda x: x**2, numbers))",
+    expected:"[1, 4, 9, 16, 25]",
+    starter:"numbers = [1, 2, 3, 4, 5]\n\n# Use map() to square each number\nsquared = \n\nprint(squared)" },
+  { id:3, title:"Sum with Reduce",        diff:"Easy",   topic:"Functional", xp:60,
+    desc:"Use reduce() from functools to sum all numbers.",
+    hint:"reduce(lambda acc, x: acc + x, numbers)",
+    expected:"15",
+    starter:"from functools import reduce\nnumbers = [1, 2, 3, 4, 5]\n\n# Use reduce() to compute the sum\ntotal = \n\nprint(total)" },
+  { id:4, title:"Chain filter + map",     diff:"Medium", topic:"Functional", xp:80,
+    desc:"Keep words longer than 4 chars, then uppercase them.",
+    hint:"list(map(str.upper, filter(lambda w: len(w) > 4, words)))",
+    expected:"['HELLO', 'WORLD', 'PYTHON']",
+    starter:"words = ['hi', 'hello', 'world', 'python', 'go', 'rust']\n\n# Filter words > 4 chars, then uppercase them\nresult = \n\nprint(result)" },
+  { id:5, title:"Custom pipe() Function", diff:"Medium", topic:"Functional", xp:100,
+    desc:"Build a pipe() function that applies functions left to right.",
+    hint:"Use a for loop: result = data; for fn in functions: result = fn(result)",
+    expected:"256",
+    starter:"def pipe(*functions):\n    def run(data):\n        # Apply each function in sequence\n        pass  # Your code here\n    return run\n\ndouble = lambda x: x * 2\nadd10  = lambda x: x + 10\nsquare = lambda x: x ** 2\n\ntransform = pipe(double, add10, square)\nprint(transform(3))  # Expected: 256" },
+  { id:6, title:"Data Cleaning Pipeline", diff:"Medium", topic:"Data",       xp:120,
+    desc:"Remove None values → strip whitespace → filter empty strings.",
+    hint:"Step 1: filter None  Step 2: map strip  Step 3: filter empty",
+    expected:"['hello', 'world', 'python', 'code']",
+    starter:"data = ['  hello  ', None, 'world', '', '  python  ', None, 'code']\n\n# Pipeline: filter None, strip spaces, remove empty\nclean = \n\nprint(clean)" },
+  { id:7, title:"Top 3 Scores",           diff:"Medium", topic:"Functional", xp:100,
+    desc:"Filter scores >= 70, sort descending, return top 3.",
+    hint:"sorted(filter(lambda x: x >= 70, scores), reverse=True)[:3]",
+    expected:"[95, 91, 88]",
+    starter:"scores = [45, 88, 72, 95, 60, 91, 55, 78, 83]\n\n# Filter >= 70, sort descending, top 3\ntop3 = \n\nprint(top3)" },
+  { id:8, title:"Generator Pipeline",     diff:"Hard",   topic:"Generators", xp:150,
+    desc:"Complete the generator functions: keep odd numbers and multiply by 3.",
+    hint:"def keep_odds(nums):\\n    for x in nums:\\n        if x % 2 != 0: yield x",
+    expected:"[3, 9, 15, 21, 27]",
+    starter:"def generate_numbers(n):\n    for i in range(1, n + 1):\n        yield i\n\ndef keep_odds(nums):\n    # yield only odd numbers\n    pass\n\ndef multiply_by_3(nums):\n    # yield each number multiplied by 3\n    pass\n\nresult = list(multiply_by_3(keep_odds(generate_numbers(10))))\nprint(result)" },
+];
+
+const QUIZZES = {
+  "Fundamentals": [
+    { q:"In a pipeline, the output of step 2 becomes the _____ of step 3.", opts:["Input","Output","Return value","Parameter"], ans:0, exp:"A pipeline passes output from one step as input to the next — like a relay race passing the baton." },
+    { q:"Which is NOT a benefit of pipelines?", opts:["Modularity","Testability","Always uses more memory","Reusability"], ans:2, exp:"Pipelines can use LESS memory — especially with generators that process one item at a time." },
+    { q:"What principle do well-designed pipeline steps follow?", opts:["Do everything in one function","Each step does ONE thing well","Steps must be the same size","Output must always be a string"], ans:1, exp:"Single Responsibility Principle — each step has one clear, focused job." },
+    { q:"A pipeline where step 3 fails will...", opts:["Skip step 3 automatically","Run all 5 steps anyway","Propagate the error from step 3","Restart from step 1"], ans:2, exp:"Errors propagate forward — this makes pipelines easy to debug." },
+    { q:"What does 'composable' mean for pipeline steps?", opts:["They run very fast","They can be mixed and matched freely","They compile to machine code","They have no bugs"], ans:1, exp:"Composability means you can combine steps in different orders to build new pipelines." },
+  ],
+  "Functional": [
+    { q:"What does map() return?", opts:["The same list unchanged","A transformed version of every element","Only elements that pass a test","A single combined value"], ans:1, exp:"map() applies a function to every element and returns transformed results." },
+    { q:"filter(lambda x: x>5, [3,6,2,8,4]) returns?", opts:["[3,2,4]","[6,8]","[True,False,True,False,True]","[6,2,8]"], ans:1, exp:"filter keeps only elements where the function returns True. 6 and 8 are > 5." },
+    { q:"reduce([1,2,3,4], lambda a,b: a+b) gives?", opts:["[1,2,3,4]","10","24","4"], ans:1, exp:"reduce combines left to right: ((1+2)+3)+4 = 10." },
+    { q:"pipe(double, add1)(5) — double=x*2, add1=x+1 — gives?", opts:["12","11","10","6"], ans:1, exp:"pipe applies left to right: double(5)=10, then add1(10)=11." },
+    { q:"Which is the Pythonic equivalent of map(lambda x: x*2, nums)?", opts:["[x+2 for x in nums]","[x*2 for x in nums]","[x for x in nums if x*2]","[x**2 for x in nums]"], ans:1, exp:"List comprehensions are the idiomatic Python alternative to map() for simple transforms." },
+  ],
+  "Shell": [
+    { q:"Which Unix operator creates a pipeline between two commands?", opts:["&",">",">>","|"], ans:3, exp:"The | (pipe) operator, invented in Unix 1973, connects stdout of one command to stdin of the next." },
+    { q:"cat log.txt | grep ERROR | wc -l does what?", opts:["Deletes ERROR lines","Counts lines containing ERROR","Replaces ERROR","Shows first ERROR line"], ans:1, exp:"cat reads the file, grep filters to ERROR lines, wc -l counts them." },
+    { q:"Which command removes duplicate consecutive lines?", opts:["sort","grep","uniq","cut"], ans:2, exp:"uniq removes consecutive duplicates. Combine with sort first to handle all duplicates." },
+    { q:"What does tee do in a pipeline?", opts:["Merges two inputs","Splits output to file AND stdout","Filters empty lines","Reverses the pipeline"], ans:1, exp:"tee lets you save intermediate output to a file while continuing to pipe data forward." },
+    { q:"Which shows the LAST 10 lines of a live-updating file?", opts:["head -10 file","last -10 file","tail -f file","end -10 file"], ans:2, exp:"tail -f follows a file in real-time as it grows — perfect for live log monitoring." },
+  ],
+  "CI/CD": [
+    { q:"CI stands for?", opts:["Code Infrastructure","Continuous Integration","Container Instance","Cloud Interface"], ans:1, exp:"CI = Continuous Integration — automatically test every code push to catch bugs early." },
+    { q:"What happens when CI tests fail in a pipeline?", opts:["Deployment continues anyway","Deployment is blocked","Tests are skipped next time","Code is auto-fixed"], ans:1, exp:"A CI pipeline blocks deployment if tests fail — protecting the main branch from broken code." },
+    { q:"In GitHub Actions, 'needs: build' means?", opts:["The job needs internet","This job runs only after 'build' succeeds","The job needs more RAM","A package must be installed"], ans:1, exp:"'needs' defines dependencies between jobs — this job only runs if the 'build' job succeeds." },
+    { q:"CD can stand for Continuous _____ or Continuous _____", opts:["Delivery / Deployment","Development / Delivery","Deploy / Debug","Data / Delivery"], ans:0, exp:"CD covers both Delivery (ready to deploy manually) and Deployment (auto-deployed on success)." },
+    { q:"Which tool is built into GitHub for CI/CD?", opts:["Jenkins","CircleCI","GitHub Actions","Travis CI"], ans:2, exp:"GitHub Actions is built directly into GitHub — no separate service needed." },
+  ],
+};
+
+const ACHIEVEMENTS = [
+  { id:"first",    icon:"🚀", title:"First Step",      desc:"Complete your first module",          check: s => s.completedModules.length >= 1 },
+  { id:"three",    icon:"⚡", title:"On a Roll",        desc:"Complete 3 modules",                  check: s => s.completedModules.length >= 3 },
+  { id:"half",     icon:"🔥", title:"Halfway There",   desc:"Complete 4 modules",                  check: s => s.completedModules.length >= 4 },
+  { id:"all",      icon:"👑", title:"Pipeline Master", desc:"Complete all 8 modules",              check: s => s.completedModules.length >= 8 },
+  { id:"quiz100",  icon:"🧠", title:"Perfect Score",   desc:"Score 100% on any quiz",              check: s => Object.values(s.quizScores).some(v => v === 100) },
+  { id:"xp500",    icon:"💎", title:"XP Hunter",       desc:"Earn 500 XP",                         check: s => s.xp >= 500 },
+  { id:"xp1000",   icon:"🔱", title:"Pipeline Pro",    desc:"Earn 1000 XP",                        check: s => s.xp >= 1000 },
+  { id:"builder3", icon:"🔧", title:"Builder",         desc:"Run 3 pipelines in Builder",          check: s => s.buildsRun >= 3 },
+  { id:"ex5",      icon:"💻", title:"Hands On",        desc:"Complete 5 practice exercises",       check: s => s.completedExercises.length >= 5 },
+  { id:"allquiz",  icon:"🎓", title:"Quiz Champion",   desc:"Complete quizzes in all 4 topics",    check: s => Object.keys(s.quizScores).length >= 4 },
+];
+
+const ROADMAP_NODES = [
+  { id:1,  label:"Pipeline Basics",          x:50, y:5,  color:"#00e5aa", deps:[] },
+  { id:2,  label:"Shell Pipelines",          x:20, y:18, color:"#60a5fa", deps:[1] },
+  { id:3,  label:"Functional (Python)",      x:50, y:18, color:"#a78bfa", deps:[1] },
+  { id:4,  label:"JS Array Methods",         x:80, y:18, color:"#a78bfa", deps:[1] },
+  { id:5,  label:"Pandas / ETL",             x:20, y:35, color:"#fbbf24", deps:[2,3] },
+  { id:6,  label:"CI/CD Pipelines",          x:50, y:35, color:"#34d399", deps:[3] },
+  { id:7,  label:"Generators / Lazy",        x:80, y:35, color:"#fb923c", deps:[3,4] },
+  { id:8,  label:"ML Pipelines",             x:20, y:55, color:"#f472b6", deps:[5] },
+  { id:9,  label:"Database Pipelines",       x:50, y:55, color:"#38bdf8", deps:[5,6] },
+  { id:10, label:"Apache Kafka",             x:80, y:55, color:"#fb923c", deps:[7] },
+  { id:11, label:"Apache Airflow",           x:20, y:73, color:"#fbbf24", deps:[8] },
+  { id:12, label:"Kubernetes Pipelines",     x:50, y:73, color:"#60a5fa", deps:[9] },
+  { id:13, label:"MLOps / Kubeflow",         x:80, y:73, color:"#f472b6", deps:[10] },
+  { id:14, label:"Pipeline Architect 🏆",    x:50, y:90, color:"#00e5aa", deps:[11,12,13] },
+];
+
+const BUILDER_BLOCKS = [
+  { type:"source",    label:"Source",    icon:"⬡", color:"#60a5fa", opts:["CSV File","PostgreSQL","REST API","Kafka Stream"] },
+  { type:"filter",    label:"Filter",    icon:"▽", color:"#a78bfa", opts:["Remove Nulls","Filter by Value","Deduplicate","Drop Columns"] },
+  { type:"transform", label:"Transform", icon:"⟳", color:"#00e5aa", opts:["Normalize","Map Values","Aggregate","Sort"] },
+  { type:"output",    label:"Output",    icon:"◎", color:"#fbbf24", opts:["Save to DB","Export CSV","Send to API","Display Result"] },
+];
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let currentUser = null;
+let progress = {
+  xp: 0,
+  completedModules: [],
+  completedExercises: [],
+  quizScores: {},
+  buildsRun: 0,
+};
+let currentPage = 'dashboard';
+let builderBlocks = [];
+let builderRunning = false;
+let chatHistory = [];
+let quizState = { topic: null, qi: 0, answers: {}, done: false };
+let lessonState = { moduleId: null, lessonIdx: 0 };
+let practiceState = { exerciseId: null };
+
+// ════════════════════════════════════════════════════
+// STORAGE UTILITIES
+// ════════════════════════════════════════════════════
+async function hashPassword(pwd) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pwd);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function loadUsers() {
+  try {
+    const r = await window.storage.get('pa_users', false);
+    return r ? JSON.parse(r.value) : {};
+  } catch { return {}; }
+}
+
+async function saveUsers(users) {
+  try { await window.storage.set('pa_users', JSON.stringify(users), false); } catch {}
+}
+
+async function loadProgress(username) {
+  try {
+    const r = await window.storage.get('pa_prog_' + username, false);
+    if (r) return { ...progress, ...JSON.parse(r.value) };
+  } catch {}
+  return { xp:0, completedModules:[], completedExercises:[], quizScores:{}, buildsRun:0 };
+}
+
+async function saveProgress() {
+  if (!currentUser) return;
+  try { await window.storage.set('pa_prog_' + currentUser, JSON.stringify(progress), false); } catch {}
+}
+
+// ════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('loginPanel').style.display    = tab === 'login'    ? 'block' : 'none';
+  document.getElementById('registerPanel').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideAuthError() { document.getElementById('authError').style.display = 'none'; }
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!username || !password) { showAuthError('Please fill in all fields.'); return; }
+  showLoader();
+  try {
+    const users = await loadUsers();
+    if (!users[username]) { hideLoader(); showAuthError('Account not found. Please register first.'); return; }
+    const hash = await hashPassword(password);
+    if (users[username].hash !== hash) { hideLoader(); showAuthError('Incorrect password. Please try again.'); return; }
+    currentUser = username;
+    progress = await loadProgress(username);
+    hideLoader();
+    startApp();
+  } catch(e) { hideLoader(); showAuthError('Login failed. Please try again.'); }
+}
+
+async function doRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const password = document.getElementById('regPass').value;
+  const confirm  = document.getElementById('regConfirm').value;
+  if (!username || !password || !confirm) { showAuthError('Please fill in all fields.'); return; }
+  if (username.length < 3) { showAuthError('Username must be at least 3 characters.'); return; }
+  if (!/^[a-zA-Z0-9_]+$/.test(username)) { showAuthError('Username can only contain letters, numbers, underscore.'); return; }
+  if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+  if (password !== confirm) { showAuthError('Passwords do not match.'); return; }
+  showLoader();
+  try {
+    const users = await loadUsers();
+    if (users[username]) { hideLoader(); showAuthError('Username already taken. Please choose another.'); return; }
+    const hash = await hashPassword(password);
+    users[username] = { hash, createdAt: new Date().toISOString() };
+    await saveUsers(users);
+    currentUser = username;
+    progress = { xp:0, completedModules:[], completedExercises:[], quizScores:{}, buildsRun:0 };
+    await saveProgress();
+    hideLoader();
+    startApp();
+  } catch(e) { hideLoader(); showAuthError('Registration failed. Please try again.'); }
+}
+
+function doLogout() {
+  currentUser = null;
+  progress = { xp:0, completedModules:[], completedExercises:[], quizScores:{}, buildsRun:0 };
+  chatHistory = [];
+  builderBlocks = [];
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  switchTab('login');
+}
+
+function startApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  updateSidebar();
+  navigate('dashboard');
+}
+
+// ════════════════════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════════════════════
+const NAV_ITEMS = [
+  { id:'dashboard',    label:'Dashboard',   icon:'⬡' },
+  { id:'learn',        label:'Learn',        icon:'📚' },
+  { id:'practice',     label:'Practice',     icon:'💻' },
+  { id:'builder',      label:'Builder',      icon:'🔧' },
+  { id:'quiz',         label:'Quiz',         icon:'🧠' },
+  { id:'roadmap',      label:'Roadmap',      icon:'🗺️' },
+  { id:'tutor',        label:'AI Tutor',     icon:'🤖' },
+  { id:'achievements', label:'Achievements', icon:'🏅' },
+];
+
+function updateSidebar() {
+  document.getElementById('sbUsername').textContent = '👤 ' + (currentUser || '');
+  document.getElementById('sbXP').textContent = progress.xp;
+  const totalXP = MODULES.reduce((a,m) => a+m.xp, 0);
+  document.getElementById('sbXPBar').style.width = Math.min(100, (progress.xp/totalXP)*100) + '%';
+  document.getElementById('sbFooter').textContent = progress.completedModules.length + '/8 modules done';
+  const nav = document.getElementById('sbNav');
+  nav.innerHTML = NAV_ITEMS.map(n => `
+    <div class="nav-item ${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">
+      <span class="nav-icon">${n.icon}</span>
+      <span>${n.label}</span>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function navigate(page) {
+  currentPage = page;
+  updateSidebar();
+  const content = document.getElementById('content');
+  if (page === 'dashboard')    content.innerHTML = renderDashboard();
+  if (page === 'learn')        { lessonState = { moduleId: null, lessonIdx: 0 }; content.innerHTML = renderLearn(); }
+  if (page === 'practice')     { practiceState = { exerciseId: null }; content.innerHTML = renderPractice(); }
+  if (page === 'builder')      content.innerHTML = renderBuilder();
+  if (page === 'quiz')         { quizState = { topic:null, qi:0, answers:{}, done:false }; content.innerHTML = renderQuiz(); }
+  if (page === 'roadmap')      content.innerHTML = renderRoadmap();
+  if (page === 'tutor')        content.innerHTML = renderTutor(); setupTutor();
+  if (page === 'achievements') content.innerHTML = renderAchievements();
+  content.scrollTop = 0;
+}
+
+// ════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════
+function pill(text, color) {
+  return `<span class="pill" style="background:${color}22;color:${color}">${text}</span>`;
+}
+function bar(v, max, color='var(--accent)') {
+  const pct = Math.min(100, (v/max)*100);
+  return `<div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>`;
+}
+function diffColor(d) { return d==='Easy'?'var(--accent)':d==='Medium'?'var(--yellow)':'var(--red)'; }
+
+function showLoader() { document.getElementById('loadOverlay').style.display = 'flex'; }
+function hideLoader() { document.getElementById('loadOverlay').style.display = 'none'; }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+async function addXP(amount) {
+  progress.xp += amount;
+  updateSidebar();
+  await saveProgress();
+}
+
+// ════════════════════════════════════════════════════
+// CLAUDE API
+// ════════════════════════════════════════════════════
+async function askClaude(userMsg, sysMsg) {
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    messages: [{ role: 'user', content: userMsg }],
+  };
+  if (sysMsg) body.system = sysMsg;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const d = await r.json();
+  return d.content?.[0]?.text || 'Could not get a response.';
+}
+
+// ════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════
+function renderDashboard() {
+  const totalXP = MODULES.reduce((a,m) => a+m.xp, 0);
+  const pct = Math.round((progress.xp / totalXP) * 100);
+  const earned = ACHIEVEMENTS.filter(a => a.check(progress));
+
+  const stats = [
+    { label:'Total XP',   val: progress.xp,                                  color:'var(--accent)', icon:'⚡' },
+    { label:'Modules',    val: `${progress.completedModules.length}/8`,       color:'var(--blue)',   icon:'📚' },
+    { label:'Exercises',  val: `${progress.completedExercises.length}/${EXERCISES.length}`, color:'var(--purple)', icon:'💻' },
+    { label:'Badges',     val: `${earned.length}/${ACHIEVEMENTS.length}`,    color:'var(--yellow)', icon:'🏅' },
+  ];
+
+  return `
+  <div class="page">
+    <div style="margin-bottom:28px">
+      <h1 class="page-title">Welcome back, <span class="text-accent">${currentUser}</span> 👋</h1>
+      <p class="page-sub" style="margin-bottom:0">Your pipeline mastery journey continues. Keep going!</p>
+    </div>
+
+    <div class="card-grid-4" style="margin-bottom:24px">
+      ${stats.map(s => `
+        <div class="card stat-card">
+          <div style="font-size:22px;margin-bottom:6px">${s.icon}</div>
+          <div class="stat-num" style="color:${s.color}">${s.val}</div>
+          <div class="stat-label">${s.label}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="flex-between" style="margin-bottom:10px">
+        <span style="font-weight:600">Overall Progress</span>
+        <span class="text-accent" style="font-weight:700">${pct}%</span>
+      </div>
+      ${bar(progress.xp, totalXP)}
+      <div class="flex-between" style="margin-top:8px;font-size:12px;color:var(--muted)">
+        <span>${progress.xp} XP earned</span><span>${totalXP - progress.xp} XP remaining</span>
+      </div>
+    </div>
+
+    <div class="card-grid-2">
+      <div class="card">
+        <h3 class="section-title">Module Progress</h3>
+        ${MODULES.map(m => `
+          <div style="margin-bottom:11px">
+            <div class="flex-between" style="margin-bottom:4px">
+              <span style="font-size:12.5px;color:${progress.completedModules.includes(m.id)?'var(--text)':'var(--muted)'}">
+                ${progress.completedModules.includes(m.id)?'✓ ':''} ${m.title}
+              </span>
+              <span style="font-size:11px;color:${m.color}">+${m.xp}</span>
+            </div>
+            ${bar(progress.completedModules.includes(m.id)?m.xp:0, m.xp, m.color)}
+          </div>
+        `).join('')}
+        <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="navigate('learn')">Continue Learning →</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h3 class="section-title">Quick Actions</h3>
+          ${[
+            {icon:'📖', label:'Continue Learning',  page:'learn',    color:'var(--accent)'},
+            {icon:'💻', label:'Practice Exercises', page:'practice', color:'var(--purple)'},
+            {icon:'🔧', label:'Build a Pipeline',   page:'builder',  color:'var(--blue)'},
+            {icon:'🧠', label:'Take a Quiz',        page:'quiz',     color:'var(--yellow)'},
+            {icon:'🤖', label:'Ask AI Tutor',       page:'tutor',    color:'var(--pink)'},
+          ].map(a => `
+            <div onclick="navigate('${a.page}')" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:3px;transition:background .15s"
+              onmouseover="this.style.background='var(--dim)'" onmouseout="this.style.background='transparent'">
+              <span style="font-size:17px">${a.icon}</span>
+              <span style="font-size:13px;color:${a.color};font-weight:500">${a.label}</span>
+              <span style="margin-left:auto;color:var(--muted)">→</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <h3 class="section-title">Earned Badges</h3>
+          ${earned.length === 0
+            ? `<p style="font-size:13px;color:var(--muted)">Complete modules to earn your first badge!</p>`
+            : `<div style="display:flex;flex-wrap:wrap;gap:8px">${earned.map(b => `<div title="${b.desc}" style="background:var(--dim);border-radius:8px;padding:8px 12px;font-size:26px">${b.icon}</div>`).join('')}</div>`
+          }
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// LEARN
+// ════════════════════════════════════════════════════
+function renderLearn() {
+  if (lessonState.moduleId) return renderLesson();
+  return `
+  <div class="page">
+    <h2 class="page-title">Learning Modules</h2>
+    <p class="page-sub">8 modules from beginner to advanced. Complete each to earn XP.</p>
+    <div class="card-grid-auto">
+      ${MODULES.map(m => {
+        const done = progress.completedModules.includes(m.id);
+        return `
+        <div class="card card-hover" onclick="openModule(${m.id})"
+          style="border-color:${done?m.color+'55':'var(--border)'}">
+          <div class="flex-between" style="margin-bottom:10px">
+            <span style="font-size:26px;background:${m.color}22;padding:6px 10px;border-radius:8px">${m.icon}</span>
+            ${done ? `<span style="color:${m.color};font-size:16px">✓</span>` : ''}
+          </div>
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:5px">${m.title}</h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:12px">${m.desc}</p>
+          <div class="flex-between">
+            <div style="display:flex;gap:6px">
+              ${pill(m.diff, m.color)}
+              ${pill('+'+m.xp+' XP', 'var(--yellow)')}
+            </div>
+            <span style="font-size:11px;color:var(--muted)">${m.lessons.length} lessons</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function openModule(id) {
+  lessonState = { moduleId: id, lessonIdx: 0 };
+  document.getElementById('content').innerHTML = renderLesson();
+}
+
+function renderLesson() {
+  const mod = MODULES.find(m => m.id === lessonState.moduleId);
+  const lesson = mod.lessons[lessonState.lessonIdx];
+  const done = progress.completedModules.includes(mod.id);
+  return `
+  <div class="page" style="max-width:940px">
+    <button class="btn btn-ghost" onclick="navigate('learn')" style="margin-bottom:20px">← Back to Modules</button>
+    <div class="flex-gap" style="margin-bottom:22px">
+      <span style="font-size:30px;background:${mod.color}22;padding:8px 12px;border-radius:10px">${mod.icon}</span>
+      <div>
+        <h2 style="font-size:20px;font-weight:700">${mod.title}</h2>
+        <div style="display:flex;gap:8px;margin-top:5px">
+          ${pill(mod.diff, mod.color)}
+          ${pill('+'+mod.xp+' XP', 'var(--yellow)')}
+          ${done ? pill('✓ Completed', 'var(--accent)') : ''}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      ${mod.lessons.map((l,i) => `
+        <button onclick="switchLesson(${i})" style="padding:7px 14px;border-radius:8px;border:1px solid ${i===lessonState.lessonIdx?mod.color:'var(--border)'};background:${i===lessonState.lessonIdx?mod.color+'22':'transparent'};color:${i===lessonState.lessonIdx?mod.color:'var(--muted)'};cursor:pointer;font-size:12.5px;font-weight:500">
+          ${i+1}. ${l.title}
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="card-grid-2">
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:600;color:${mod.color};margin-bottom:12px">📖 ${lesson.title}</h3>
+        <div class="lesson-content">${lesson.content}</div>
+      </div>
+      <div class="card" style="background:#040610">
+        <div class="flex-between" style="margin-bottom:10px">
+          <h3 style="font-size:14px;font-weight:600;color:var(--accent)">＜/＞ Code Example</h3>
+          ${pill('Example', 'var(--blue)')}
+        </div>
+        <div class="code-block">${escHtml(lesson.code)}</div>
+      </div>
+    </div>
+
+    <div class="flex-between" style="margin-top:18px">
+      <button class="btn btn-ghost" onclick="switchLesson(${lessonState.lessonIdx - 1})" ${lessonState.lessonIdx===0?'disabled':''}>← Previous</button>
+      ${lessonState.lessonIdx < mod.lessons.length - 1
+        ? `<button class="btn btn-primary" onclick="switchLesson(${lessonState.lessonIdx + 1})">Next Lesson →</button>`
+        : `<button class="btn btn-primary" ${done?'style="background:var(--dim);color:var(--muted);cursor:default"':''}
+              onclick="${done?'':'completeModule('+mod.id+','+mod.xp+')'}">
+              ${done ? '✓ Already Completed' : `Complete Module (+${mod.xp} XP)`}
+           </button>`
+      }
+    </div>
+  </div>`;
+}
+
+function switchLesson(idx) {
+  lessonState.lessonIdx = idx;
+  document.getElementById('content').innerHTML = renderLesson();
+}
+
+async function completeModule(id, xp) {
+  if (progress.completedModules.includes(id)) return;
+  progress.completedModules.push(id);
+  await addXP(xp);
+  showToast('🎉 Module completed! +' + xp + ' XP');
+  document.getElementById('content').innerHTML = renderLesson();
+}
+
+// ════════════════════════════════════════════════════
+// PRACTICE
+// ════════════════════════════════════════════════════
+function renderPractice() {
+  if (practiceState.exerciseId) return renderExercise();
+  return `
+  <div class="page">
+    <h2 class="page-title">Practice Exercises</h2>
+    <p class="page-sub">Write code and get instant AI feedback powered by Claude.</p>
+    <div class="card-grid-auto">
+      ${EXERCISES.map(ex => {
+        const done = progress.completedExercises.includes(ex.id);
+        const dc = diffColor(ex.diff);
+        return `
+        <div class="card card-hover" onclick="openExercise(${ex.id})" style="border-color:${done?'var(--accent)55':'var(--border)'}">
+          <div class="flex-between" style="margin-bottom:8px">
+            ${pill(ex.diff, dc)}
+            ${done ? `<span style="color:var(--accent)">✓</span>` : pill('+'+ex.xp+' XP', 'var(--yellow)')}
+          </div>
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:5px">${ex.title}</h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:10px">${ex.desc}</p>
+          ${pill(ex.topic, 'var(--purple)')}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function openExercise(id) {
+  practiceState = { exerciseId: id, code: EXERCISES.find(e=>e.id===id).starter, output: null, showHint: false };
+  document.getElementById('content').innerHTML = renderExercise();
+}
+
+function renderExercise() {
+  const ex = EXERCISES.find(e => e.id === practiceState.exerciseId);
+  const done = progress.completedExercises.includes(ex.id);
+  const dc = diffColor(ex.diff);
+  return `
+  <div class="page" style="max-width:920px">
+    <button class="btn btn-ghost" onclick="navigate('practice')" style="margin-bottom:20px">← Back</button>
+    <div style="margin-bottom:18px">
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:6px">${ex.title}</h2>
+      <div style="display:flex;gap:8px">
+        ${pill(ex.diff, dc)} ${pill(ex.topic,'var(--purple)')} ${pill('+'+ex.xp+' XP','var(--yellow)')}
+        ${done ? pill('✓ Solved','var(--accent)') : ''}
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--blue);margin-bottom:16px">
+      <p style="font-size:13.5px;line-height:1.7">🎯 ${ex.desc}</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px">Expected output: <code style="color:var(--accent);background:var(--adim);padding:1px 7px;border-radius:4px">${ex.expected}</code></p>
+    </div>
+    <div class="card-grid-2">
+      <div>
+        <div class="flex-between" style="margin-bottom:8px">
+          <span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px">YOUR CODE</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-dim" style="padding:5px 12px;font-size:11px" onclick="toggleHint()">💡 Hint</button>
+            <button class="btn btn-primary" style="padding:6px 18px" id="runBtn" onclick="runExercise(${ex.id})">▶ Run</button>
+          </div>
+        </div>
+        <textarea class="code-editor" id="codeEditor" oninput="practiceState.code=this.value">${escHtml(practiceState.code || ex.starter)}</textarea>
+        <div id="hintBox" style="display:${practiceState.showHint?'block':'none'};background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:8px;padding:10px 14px;margin-top:8px">
+          <span style="font-size:13px;color:var(--yellow)">💡 ${ex.hint}</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;margin-bottom:8px">STARTER CODE</div>
+        <div class="code-block" style="min-height:220px;color:var(--muted)">${escHtml(ex.starter)}</div>
+      </div>
+    </div>
+    <div id="exerciseOutput" style="margin-top:14px"></div>
+  </div>`;
+}
+
+function toggleHint() {
+  practiceState.showHint = !practiceState.showHint;
+  const box = document.getElementById('hintBox');
+  if (box) box.style.display = practiceState.showHint ? 'block' : 'none';
+}
+
+async function runExercise(id) {
+  const code = document.getElementById('codeEditor')?.value;
+  if (!code?.trim()) return;
+  const ex = EXERCISES.find(e => e.id === id);
+  const btn = document.getElementById('runBtn');
+  if (btn) { btn.textContent = '⟳ Checking...'; btn.disabled = true; }
+  const outDiv = document.getElementById('exerciseOutput');
+  if (outDiv) outDiv.innerHTML = '';
+  try {
+    const reply = await askClaude(
+      `Exercise: "${ex.title}"\nTask: ${ex.desc}\nExpected output: ${ex.expected}\n\nStudent code:\n${code}\n\nIs their approach correct? Start with ✅ if correct, ❌ if not. Give 1-2 sentences of specific feedback.`,
+      'You are a Python tutor. Be concise and encouraging. Under 70 words.'
+    );
+    const ok = reply.startsWith('✅');
+    if (outDiv) outDiv.innerHTML = `
+      <div style="background:${ok?'var(--adim)':'rgba(248,113,113,.08)'};border:1px solid ${ok?'var(--accent)55':'var(--red)55'};border-radius:8px;padding:14px 16px">
+        <p style="font-size:13.5px;line-height:1.7">${reply}</p>
+        ${ok && !progress.completedExercises.includes(id) ? `<p style="font-size:12.5px;color:var(--accent);margin-top:8px;font-weight:600">🎉 +${ex.xp} XP earned!</p>` : ''}
+      </div>`;
+    if (ok && !progress.completedExercises.includes(id)) {
+      progress.completedExercises.push(id);
+      await addXP(ex.xp);
+      showToast('✅ Exercise solved! +' + ex.xp + ' XP');
+    }
+  } catch {
+    if (outDiv) outDiv.innerHTML = `<div class="card" style="border-color:var(--red)55"><p style="color:var(--red)">Could not connect to AI. Check your code manually.</p></div>`;
+  }
+  if (btn) { btn.textContent = '▶ Run'; btn.disabled = false; }
+}
+
+// ════════════════════════════════════════════════════
+// BUILDER
+// ════════════════════════════════════════════════════
+function renderBuilder() {
+  return `
+  <div class="page" style="max-width:980px">
+    <div class="flex-between" style="margin-bottom:22px">
+      <div>
+        <h2 class="page-title">Visual Pipeline Builder</h2>
+        <p style="font-size:14px;color:var(--muted)">Click blocks to add stages. Hit Run to simulate data flow.</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="clearBuilder()">🗑 Clear</button>
+        <button class="btn btn-primary" id="runBuilderBtn" onclick="runBuilderPipeline()">▶ Run Pipeline</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <p style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;margin-bottom:14px">ADD BLOCKS</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+        ${BUILDER_BLOCKS.map(bb => `
+          <div>
+            <div style="font-size:13px;font-weight:600;color:${bb.color};margin-bottom:9px;display:flex;align-items:center;gap:6px">
+              ${bb.icon} ${bb.label}
+            </div>
+            ${bb.opts.map(opt => `
+              <div class="block-chip" style="background:${bb.color}15;border:1px solid ${bb.color}33;color:${bb.color}"
+                onclick="addBuilderBlock('${bb.type}','${opt}','${bb.color}')"
+                onmouseover="this.style.background='${bb.color}28';this.style.transform='translateX(3px)'"
+                onmouseout="this.style.background='${bb.color}15';this.style.transform='translateX(0)'">
+                + ${opt}
+              </div>
+            `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="min-height:150px;margin-bottom:16px">
+      <div class="flex-between" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;font-weight:600;color:var(--muted)">PIPELINE:</span>
+          <input id="pipelineName" value="My Pipeline" style="background:var(--dim);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:13px;outline:none">
+        </div>
+        <span id="blockCount" style="font-size:12px;color:var(--muted)">0 blocks</span>
+      </div>
+      <div id="builderCanvas" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:70px">
+        <div style="text-align:center;width:100%;padding:20px 0;color:var(--muted)">
+          <div style="font-size:28px;margin-bottom:6px">⬡</div>
+          <p style="font-size:13px">Click blocks above to build your pipeline</p>
+        </div>
+      </div>
+    </div>
+    <div id="builderOutput"></div>
+  </div>`;
+}
+
+function addBuilderBlock(type, opt, color) {
+  builderBlocks.push({ type, opt, color, id: Date.now() });
+  refreshBuilderCanvas();
+}
+
+function removeBuilderBlock(id) {
+  builderBlocks = builderBlocks.filter(b => b.id !== id);
+  refreshBuilderCanvas();
+}
+
+function clearBuilder() {
+  builderBlocks = [];
+  refreshBuilderCanvas();
+  document.getElementById('builderOutput').innerHTML = '';
+}
+
+function refreshBuilderCanvas() {
+  const canvas = document.getElementById('builderCanvas');
+  const count = document.getElementById('blockCount');
+  if (!canvas) return;
+  if (count) count.textContent = builderBlocks.length + ' blocks';
+  if (builderBlocks.length === 0) {
+    canvas.innerHTML = `<div style="text-align:center;width:100%;padding:20px 0;color:var(--muted)"><div style="font-size:28px;margin-bottom:6px">⬡</div><p style="font-size:13px">Click blocks above to build your pipeline</p></div>`;
+    return;
+  }
+  canvas.innerHTML = builderBlocks.map((b, i) => `
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="pipeline-block" id="pb_${b.id}" style="background:${b.color}22;border-color:${b.color}">
+        <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:2px">${b.type}</div>
+        <div style="font-size:12.5px;color:${b.color};font-weight:600">${b.opt}</div>
+        <button onclick="removeBuilderBlock(${b.id})" style="position:absolute;top:-7px;right:-7px;background:var(--red);border:none;border-radius:50%;width:18px;height:18px;color:#fff;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700">✕</button>
+      </div>
+      ${i < builderBlocks.length - 1 ? `<div class="pipeline-arrow" id="arr_${i}">→</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function runBuilderPipeline() {
+  if (builderBlocks.length < 2) { showToast('Add at least 2 blocks first!'); return; }
+  if (builderRunning) return;
+  builderRunning = true;
+  const btn = document.getElementById('runBuilderBtn');
+  if (btn) { btn.textContent = '⟳ Running...'; btn.disabled = true; }
+
+  for (let i = 0; i < builderBlocks.length; i++) {
+    const el = document.getElementById('pb_' + builderBlocks[i].id);
+    if (el) {
+      el.style.background = builderBlocks[i].color;
+      el.style.boxShadow = `0 0 18px ${builderBlocks[i].color}77`;
+      el.querySelector('div:last-of-type').style.color = '#000';
+      el.querySelector('div:first-of-type').style.color = 'rgba(0,0,0,.6)';
+      if (i > 0) {
+        const arr = document.getElementById('arr_' + (i-1));
+        if (arr) arr.style.color = 'var(--accent)';
+      }
+    }
+    await new Promise(r => setTimeout(r, 600));
+    if (el) {
+      el.style.background = builderBlocks[i].color + '22';
+      el.style.boxShadow = 'none';
+      el.querySelector('div:last-of-type').style.color = builderBlocks[i].color;
+      el.querySelector('div:first-of-type').style.color = 'var(--muted)';
+    }
+  }
+
+  const name = document.getElementById('pipelineName')?.value || 'My Pipeline';
+  const steps = builderBlocks.map(b => b.opt).join(' → ');
+  const outDiv = document.getElementById('builderOutput');
+  if (outDiv) outDiv.innerHTML = `
+    <div style="background:var(--adim);border:1px solid var(--accent)55;border-radius:8px;padding:14px 16px">
+      <pre style="font-family:monospace;font-size:13px;color:var(--text);margin:0;line-height:1.7">✅ Pipeline "${name}" executed successfully!\n${builderBlocks.length} stages completed.\nFlow: ${steps}</pre>
+    </div>`;
+
+  progress.buildsRun++;
+  await addXP(20);
+  showToast('🔧 Pipeline ran! +20 XP');
+
+  if (btn) { btn.textContent = '▶ Run Pipeline'; btn.disabled = false; }
+  builderRunning = false;
+}
+
+// ════════════════════════════════════════════════════
+// QUIZ
+// ════════════════════════════════════════════════════
+function renderQuiz() {
+  if (!quizState.topic) return renderQuizTopics();
+  if (quizState.done)   return renderQuizResults();
+  return renderQuizQuestion();
+}
+
+function renderQuizTopics() {
+  const topics = Object.keys(QUIZZES);
+  return `
+  <div class="page" style="max-width:720px">
+    <h2 class="page-title">Quizzes</h2>
+    <p class="page-sub">5 questions per topic. Instant explanations. Track your best scores.</p>
+    <div class="card-grid-2">
+      ${topics.map(t => {
+        const sc = progress.quizScores[t];
+        return `
+        <div class="card card-hover" onclick="startQuiz('${t}')">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:6px">${t}</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">${QUIZZES[t].length} questions</p>
+          ${sc !== undefined
+            ? `${bar(sc, 100, sc>=80?'var(--accent)':sc>=60?'var(--yellow)':'var(--red)')}
+               <p style="font-size:11.5px;color:var(--muted);margin-top:5px">Best score: ${sc}%</p>`
+            : pill('Not attempted','var(--muted)')
+          }
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function startQuiz(topic) {
+  quizState = { topic, qi: 0, answers: {}, done: false };
+  document.getElementById('content').innerHTML = renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const qs = QUIZZES[quizState.topic];
+  const q = qs[quizState.qi];
+  const answered = quizState.answers[quizState.qi] !== undefined;
+  return `
+  <div class="page" style="max-width:680px">
+    <div class="flex-between" style="margin-bottom:20px">
+      <button class="btn btn-ghost" onclick="navigate('quiz')">← Topics</button>
+      <span style="font-size:13px;color:var(--muted)">Question ${quizState.qi+1} / ${qs.length}</span>
+    </div>
+    ${bar(quizState.qi, qs.length)}
+    <div class="card" style="margin:18px 0;padding:26px">
+      ${pill(quizState.topic, 'var(--blue)')}
+      <h3 style="font-size:16px;font-weight:600;line-height:1.6;margin:12px 0 18px">${q.q}</h3>
+      ${q.opts.map((opt, i) => {
+        let cls = 'quiz-opt';
+        if (answered) {
+          if (i === q.ans) cls += ' correct';
+          else if (i === quizState.answers[quizState.qi]) cls += ' wrong';
+        }
+        return `<div class="${cls}" onclick="${answered?'':'selectAnswer('+i+')'}">${['A','B','C','D'][i]}. ${opt}</div>`;
+      }).join('')}
+      ${answered ? `<div style="margin-top:14px;padding:11px 14px;background:rgba(96,165,250,.1);border-left:3px solid var(--blue);border-radius:6px"><p style="font-size:13px">💡 ${q.exp}</p></div>` : ''}
+    </div>
+    ${answered ? `
+      <div style="text-align:right">
+        ${quizState.qi < qs.length - 1
+          ? `<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>`
+          : `<button class="btn btn-primary" onclick="finishQuiz()">See Results →</button>`
+        }
+      </div>` : ''}
+  </div>`;
+}
+
+function selectAnswer(i) {
+  quizState.answers[quizState.qi] = i;
+  document.getElementById('content').innerHTML = renderQuizQuestion();
+}
+
+function nextQuestion() {
+  quizState.qi++;
+  document.getElementById('content').innerHTML = renderQuizQuestion();
+}
+
+async function finishQuiz() {
+  quizState.done = true;
+  const qs = QUIZZES[quizState.topic];
+  const correct = qs.filter((_,i) => quizState.answers[i] === qs[i].ans).length;
+  const score = Math.round((correct / qs.length) * 100);
+  const prev = progress.quizScores[quizState.topic] || 0;
+  if (score > prev) {
+    progress.quizScores[quizState.topic] = score;
+    await addXP(Math.round(score / 5));
+    showToast('Quiz done! Score: ' + score + '%');
+  }
+  document.getElementById('content').innerHTML = renderQuizResults();
+}
+
+function renderQuizResults() {
+  const qs = QUIZZES[quizState.topic];
+  const correct = qs.filter((_,i) => quizState.answers[i] === qs[i].ans).length;
+  const score = Math.round((correct/qs.length)*100);
+  return `
+  <div class="page" style="max-width:680px">
+    <div class="card" style="padding:36px;text-align:center;border-color:${score>=80?'var(--accent)55':'var(--border)'}">
+      <div style="font-size:52px;margin-bottom:14px">${score>=80?'🎉':score>=60?'👍':'📚'}</div>
+      <h2 style="font-size:28px;font-weight:700;color:${score>=80?'var(--accent)':score>=60?'var(--yellow)':'var(--red)'}">
+        ${score}%
+      </h2>
+      <p style="color:var(--muted);margin-top:5px">${correct}/${qs.length} correct · ${quizState.topic}</p>
+      <div style="margin:18px auto;max-width:200px">${bar(score, 100, score>=80?'var(--accent)':score>=60?'var(--yellow)':'var(--red)')}</div>
+      <p style="font-size:14px;margin-bottom:24px">
+        ${score===100?'Perfect score! You\'ve mastered this topic! 🏆':
+          score>=80?'Great work! You have a strong understanding.':
+          score>=60?'Good effort! Review the explanations and retry.':
+          'Keep studying! Review the module and try again.'}
+      </p>
+      <div style="text-align:left;margin-bottom:24px">
+        ${qs.map((q,i) => `
+          <div style="border-left:3px solid ${quizState.answers[i]===q.ans?'var(--accent)':'var(--red)'};padding-left:12px;margin-bottom:16px">
+            <p style="font-size:13px;font-weight:600;margin-bottom:3px">${q.q}</p>
+            <p style="font-size:12px;color:${quizState.answers[i]===q.ans?'var(--accent)':'var(--red)'}">
+              ${quizState.answers[i]===q.ans ? '✓ Correct' : `✗ You: ${q.opts[quizState.answers[i]]} · Answer: ${q.opts[q.ans]}`}
+            </p>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px">💡 ${q.exp}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-ghost" onclick="navigate('quiz')">← All Topics</button>
+        <button class="btn btn-primary" onclick="startQuiz('${quizState.topic}')">Retry Quiz</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// ROADMAP
+// ════════════════════════════════════════════════════
+function renderRoadmap() {
+  return `
+  <div class="page" style="max-width:900px">
+    <h2 class="page-title">Learning Roadmap</h2>
+    <p class="page-sub">Your complete path from pipeline basics to Pipeline Architect.</p>
+    <div style="display:flex;gap:16px;margin-bottom:20px">
+      ${[{c:'var(--accent)',l:'Beginner'},{c:'var(--blue)',l:'Intermediate'},{c:'var(--purple)',l:'Advanced'}].map(x => `
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:8px;height:8px;border-radius:50%;background:${x.c}"></div>
+          <span style="font-size:12px;color:var(--muted)">${x.l}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="position:relative;height:540px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none">
+        ${ROADMAP_NODES.map(node => node.deps.map(dep => {
+          const from = ROADMAP_NODES.find(n => n.id === dep);
+          if (!from) return '';
+          return `<line x1="${from.x}%" y1="${from.y+4}%" x2="${node.x}%" y2="${node.y-4}%" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        }).join('')).join('')}
+      </svg>
+      ${ROADMAP_NODES.map(node => `
+        <div class="rm-node" style="left:${node.x}%;top:${node.y}%;border-color:${node.color};color:${node.color};background:var(--cardh)"
+          onmouseover="this.style.background='${node.color}';this.style.color='#000';this.style.boxShadow='0 0 16px ${node.color}55'"
+          onmouseout="this.style.background='var(--cardh)';this.style.color='${node.color}';this.style.boxShadow='none'">
+          ${node.label}
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px">
+      ${[
+        {stage:'Beginner',     nodes:ROADMAP_NODES.slice(0,4),  color:'var(--accent)'},
+        {stage:'Intermediate', nodes:ROADMAP_NODES.slice(4,10), color:'var(--blue)'},
+        {stage:'Advanced',     nodes:ROADMAP_NODES.slice(10),   color:'var(--purple)'},
+      ].map(g => `
+        <div class="card" style="border-color:${g.color}44">
+          ${pill(g.stage, g.color.replace('var(--','').replace(')','')==='accent'?'#00e5aa':g.color.replace('var(--','').replace(')','')==='blue'?'#60a5fa':'#a78bfa')}
+          <div style="margin-top:10px">
+            ${g.nodes.map(n => `<div style="font-size:12px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--border)">${n.label}</div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// AI TUTOR
+// ════════════════════════════════════════════════════
+function renderTutor() {
+  const suggestions = ['What is a data pipeline?','Explain map/filter/reduce','How does CI/CD work?','What are Python generators?','Pipeline vs stream?'];
+  return `
+  <div class="page" style="max-width:780px;display:flex;flex-direction:column;height:calc(100vh - 80px)">
+    <h2 class="page-title">AI Tutor</h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Powered by Claude. Ask anything about pipelines.</p>
+    ${chatHistory.length === 0 ? `
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px">
+        ${suggestions.map(s => `<div onclick="sendFromSuggestion('${s}')" style="padding:5px 13px;background:var(--adim);border:1px solid var(--accent)44;border-radius:20px;font-size:12px;color:var(--accent);cursor:pointer">${s}</div>`).join('')}
+      </div>` : ''}
+    <div id="chatMessages" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:8px">
+      <div class="chat-msg chat-ai">Hi! I'm your Pipeline AI Tutor 🤖<br><br>Ask me anything about pipelines — concepts, code, CI/CD, data engineering, ML pipelines, generators, or career advice!</div>
+      ${chatHistory.map(m => `<div class="chat-msg ${m.role==='user'?'chat-user':'chat-ai'}" style="align-self:${m.role==='user'?'flex-end':'flex-start'}">${m.text.replace(/\n/g,'<br>')}</div>`).join('')}
+      <div id="chatEnd"></div>
+    </div>
+    <div style="display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--border)">
+      <input class="chat-input" id="chatInput" placeholder="Ask anything about pipelines..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}">
+      <button class="btn btn-primary" id="sendBtn" onclick="sendChat()" style="padding:12px 22px">Send →</button>
+    </div>
+  </div>`;
+}
+
+function setupTutor() {
+  setTimeout(() => {
+    const end = document.getElementById('chatEnd');
+    if (end) end.scrollIntoView();
+  }, 100);
+}
+
+function sendFromSuggestion(text) {
+  const input = document.getElementById('chatInput');
+  if (input) { input.value = text; sendChat(); }
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input?.value?.trim();
+  if (!msg) return;
+  input.value = '';
+  chatHistory.push({ role:'user', text: msg });
+  const msgs = document.getElementById('chatMessages');
+  if (msgs) {
+    msgs.innerHTML += `<div class="chat-msg chat-user" style="align-self:flex-end">${msg.replace(/\n/g,'<br>')}</div>
+    <div class="chat-msg chat-ai" id="thinkingMsg" style="align-self:flex-start">⟳ Thinking...</div>`;
+    const end = document.getElementById('chatEnd');
+    if (end) end.scrollIntoView({ behavior:'smooth' });
+    else msgs.scrollTop = msgs.scrollHeight;
+  }
+  const sendBtn = document.getElementById('sendBtn');
+  if (sendBtn) { sendBtn.textContent = '...'; sendBtn.disabled = true; }
+  try {
+    const history = chatHistory.slice(-10).map(m => `${m.role==='user'?'Student':'Tutor'}: ${m.text}`).join('\n');
+    const reply = await askClaude(
+      `${history}\nStudent: ${msg}`,
+      'You are Pipeline Academy\'s expert AI tutor. Teach pipelines — Unix pipes, functional programming (map/filter/reduce), data pipelines (ETL/Pandas/Airflow), CI/CD (GitHub Actions), ML pipelines (Scikit-learn), and Python generators. Give clear, concise answers with short code examples when helpful. Be encouraging. Under 200 words unless code requires more.'
+    );
+    chatHistory.push({ role:'ai', text: reply });
+    const thinking = document.getElementById('thinkingMsg');
+    if (thinking) thinking.remove();
+    if (msgs) {
+      msgs.innerHTML += `<div class="chat-msg chat-ai" style="align-self:flex-start">${reply.replace(/\n/g,'<br>').replace(/```[\w]*/g,'').replace(/```/g,'')}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  } catch {
+    const thinking = document.getElementById('thinkingMsg');
+    if (thinking) thinking.textContent = 'Sorry, could not connect. Please try again.';
+  }
+  if (sendBtn) { sendBtn.textContent = 'Send →'; sendBtn.disabled = false; }
+}
+
+// ════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════════════════════
+function renderAchievements() {
+  return `
+  <div class="page" style="max-width:800px">
+    <h2 class="page-title">Achievements</h2>
+    <p class="page-sub">Unlock badges by completing modules, quizzes, exercises, and builds.</p>
+    <div class="card-grid-auto">
+      ${ACHIEVEMENTS.map(a => {
+        const earned = a.check(progress);
+        return `
+        <div class="card achievement-card" style="opacity:${earned?1:.42};border-color:${earned?'var(--yellow)55':'var(--border)'}">
+          <div style="font-size:40px;margin-bottom:10px">${earned ? a.icon : '🔒'}</div>
+          <h3 style="font-size:13.5px;font-weight:600;margin-bottom:4px">${a.title}</h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6">${a.desc}</p>
+          ${earned ? `<div style="margin-top:10px">${pill('Earned!','var(--yellow)')}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+// Check if there's already a stored session (optional: auto-login if token exists)
+window.addEventListener('load', () => {
+  // App starts at auth screen by default
+});
+</script>
+</body>
+</html>
